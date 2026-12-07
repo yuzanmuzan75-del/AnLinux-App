@@ -4,8 +4,8 @@ android {
     defaultConfig {
         applicationId "exa.lnx.a"
         minSdkVersion 24
-        targetSdkVersion 37
-        compileSdk 37
+        targetSdkVersion 36
+        compileSdk 36
         versionCode 678
         versionName "6.78 Stable"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
