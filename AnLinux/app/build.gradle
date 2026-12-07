@@ -10,10 +10,6 @@ android {
         versionName "6.78 Stable"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
-    configurations.configureEach {
-        exclude group: "com.google.android.gms", module: "play-services-ads"
-        exclude group: "com.google.android.gms", module: "play-services-ads-lite"
-    }
     buildTypes {
         release {
             minifyEnabled true
@@ -31,9 +27,7 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation "androidx.core:core-splashscreen:1.2.0"
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation 'com.google.android.material:material:1.14.0'
-    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.6.0")
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'

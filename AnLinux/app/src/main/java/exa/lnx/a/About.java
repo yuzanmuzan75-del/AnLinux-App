@@ -44,9 +44,7 @@ public class About extends Fragment {
         rightMargin = relativeLayoutParam.rightMargin;
         topMargin = relativeLayoutParam.topMargin;
         bottomMargin = 0;
-        if(donationInstalled() || isVideoAdsWatched()){
-            relativeLayoutParam.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
-        }
+        relativeLayoutParam.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
 
         button = view.findViewById(R.id.button);
         button2 = view.findViewById(R.id.button2);
@@ -77,29 +75,5 @@ public class About extends Fragment {
             }
         });
         return view;
-    }
-    private boolean donationInstalled() {
-        PackageManager packageManager = context.getPackageManager();
-        try {
-            packageManager.getPackageInfo("exa.lnx.d", 0);
-            return true;
-        }catch(PackageManager.NameNotFoundException e) {
-            return false;
-        }
-    }
-    private boolean isVideoAdsWatched(){
-        Calendar cal = Calendar.getInstance();
-        Date date = cal.getTime();
-        cal.setTime(date);
-        int a =  cal.get(Calendar.DAY_OF_MONTH);
-        int b = sharedPreferences.getInt("VideoAds", 0);
-        return a == b;
-    }
-    public void removeAdView() {
-        if (donationInstalled() || isVideoAdsWatched()) {
-            relativeLayoutParam.setMargins(leftMargin, topMargin, rightMargin, bottomMargin);
-            scrollView.setLayoutParams(relativeLayoutParam);
-            scrollView.requestLayout();
-        }
     }
 }
