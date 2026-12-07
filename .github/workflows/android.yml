@@ -1,0 +1,63 @@
+name: Android APK (AnLinux from source)
+
+# Build AnLinux (EXALAB/AnLinux-App fork) dari source, gratis, via GitHub Actions.
+# Proyek Android-nya ada di subfolder AnLinux/ (bukan repo root).
+# Toolchain upstream (terverifikasi dari repo, 2026-12-07):
+#   AGP 9.4.1, Gradle 9.6.0 (wrapper), compileSdk/targetSdk 37, minSdk 24,
+#   JDK 17, SDK Build Tools 36.0.0 (default AGP 9.x, developer.android.com).
+#   Versi app: versionCode 678, versionName "6.78 Stable", applicationId exa.lnx.a.
+# Build debug (bukan release): tanpa signing config, tanpa R8/minify,
+#   APK debug bisa langsung diinstal. Rilis resmi upstream v6.78 = app-release.apk 4,8 MB.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/android.yml'
+      - 'AnLinux/**'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AnLinux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK (preinstalled on runner)
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager \
+            "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -lh "$APK"
+          sha256sum "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/aapt2 dump badging "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/apksigner verify --verbose "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anlinux-debug
+          path: AnLinux/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
